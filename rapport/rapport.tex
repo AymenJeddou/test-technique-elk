@@ -1,0 +1,559 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{listings}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+% --- Identite visuelle -----------------------------------------------------
+\definecolor{accent}{HTML}{4F46E5}
+\definecolor{accentclair}{HTML}{2DD4BF}
+\definecolor{grisfond}{HTML}{F4F4F6}
+\definecolor{griscode}{HTML}{2F3037}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=accent,
+  urlcolor=accent,
+  pdftitle={Test technique ELK - Scraping},
+  pdfauthor={Aymen Jeddou}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{griscode}Test technique ELK --- Scraping}
+\fancyhead[R]{\small\color{griscode}Aymen Jeddou}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  backgroundcolor=\color{grisfond},
+  frame=leftline,
+  rulecolor=\color{accentclair},
+  framesep=6pt,
+  xleftmargin=10pt,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  literate={é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {à}{{\`a}}1 {ç}{{\c c}}1
+           {É}{{\'E}}1 {û}{{\^u}}1 {ô}{{\^o}}1 {î}{{\^i}}1 {ù}{{\`u}}1
+}
+
+% --- Inclusion tolerante aux fichiers manquants ----------------------------
+% Le rapport se compile meme si une capture n'a pas pu etre produite : la
+% place est alors occupee par un encadre explicite plutot que par une erreur.
+\newcommand{\capture}[3][0.92]{%
+  \begin{figure}[H]
+    \centering
+    \IfFileExists{captures/#2}{%
+      \includegraphics[width=#1\textwidth,keepaspectratio]{captures/#2}%
+    }{%
+      \fbox{\parbox{0.8\textwidth}{\centering\vspace{1.2em}\small\itshape
+        Capture \texttt{#2} non disponible.\vspace{1.2em}}}%
+    }
+    \caption{#3}
+  \end{figure}%
+}
+
+\newcommand{\releve}[2]{%
+  \IfFileExists{releves/#1}{%
+    \lstinputlisting[caption={#2}]{releves/#1}%
+  }{%
+    \begin{quote}\small\itshape Relev\'e \texttt{#1} non disponible.\end{quote}%
+  }%
+}
+
+\newcommand{\motcle}[1]{\textcolor{accent}{\textbf{#1}}}
+
+% ===========================================================================
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  \vspace*{2.5cm}
+
+  \IfFileExists{captures/logo.png}{%
+    \includegraphics[width=0.34\textwidth]{captures/logo.png}\\[1.4cm]}{\vspace*{1.4cm}}
+
+  {\Huge\bfseries Test technique ELK\\[0.3cm]}
+  {\Large\color{accent} Scraping et analyse de sentiment\\[2.2cm]}
+
+  {\large\bfseries Aymen Jeddou}\\[0.4cm]
+  {\large 3 d\'ecembre 2026}\\[2.5cm]
+
+  \begin{minipage}{0.78\textwidth}
+    \centering\small
+    \textit{Installation et s\'ecurisation d'une stack ELK sur machine
+    virtuelle Linux, int\'egration d'un service de classification de
+    sentiment, et d\'eveloppement d'un connecteur de collecte Facebook /
+    Instagram vers MongoDB.}
+  \end{minipage}
+
+  \vfill
+  {\small Environnement : Ubuntu 22.10 sous VirtualBox 7.0.6 --- 5 vCPU,
+   8\,Gio de RAM, disque 105\,Gio}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ===========================================================================
+\section{Contexte et m\'ethode}
+
+Le test comporte trois volets : installer la stack ELK sur une machine Linux,
+la s\'ecuriser et y int\'egrer un service d'analyse de sentiment, puis \'ecrire
+un connecteur Python de collecte de publications sociales vers MongoDB.
+
+L'ensemble a \'et\'e trait\'e de fa\c con \motcle{reproductible} : chaque \'etape
+est un script versionn\'e dans \texttt{provision/}, et un orchestrateur
+(\texttt{00-tout-automatiser.sh}) les encha\^ine sans intervention manuelle.
+Relancer l'installation sur une machine neuve ne demande qu'une commande. Ce
+parti pris co\^ute un peu plus cher \`a l'\'ecriture qu'une suite de commandes
+tap\'ees \`a la main, mais il rend le r\'esultat v\'erifiable et rejouable, ce
+qui est le propre d'une installation d'exploitation.
+
+\subsection{\'Etat initial de la machine}
+
+La machine virtuelle \'etait d\'ej\`a provisionn\'ee avec Java, Docker,
+Python~3 et Git, mais sans serveur SSH ni aucun composant Elastic.
+
+\capture{00-etat-initial.png}{La VM au d\'emarrage : bureau GNOME, aucun
+composant Elastic install\'e.}
+
+\subsection{Mise en place d'un acc\`es automatisable}
+
+Pour piloter la machine par script, un serveur SSH a \'et\'e install\'e et une
+cl\'e publique d\'edi\'ee d\'epos\'ee dans \texttt{\~{}/.ssh/authorized\_keys}.
+
+\capture{08-cle-ssh.png}{D\'ep\^ot de la cl\'e publique d\'edi\'ee \`a
+l'automatisation ; le message \texttt{CLE\_OK} confirme l'\'ecriture des
+droits 600 sur \texttt{authorized\_keys}.}
+
+\capture{09-install-ssh.png}{Installation d'\texttt{openssh-server} et
+activation du service.}
+
+\`A partir de ce point, toutes les op\'erations sont men\'ees par SSH depuis
+des scripts.
+
+% ===========================================================================
+\newpage
+\section{Question 1 --- Installation d'ELK sur une VM Linux}
+
+\subsection{Choix de la m\'ethode d'installation}
+
+Trois voies \'etaient possibles : d\'ep\^ot APT Elastic, paquets
+\texttt{.deb} autonomes, ou conteneurs Docker. Le d\'ep\^ot APT a \'et\'e
+tent\'e en premier, car c'est la m\'ethode recommand\'ee par Elastic et celle
+qui g\`ere les mises \`a jour.
+
+Elle s'est r\'ev\'el\'ee inutilisable depuis ce r\'eseau : le d\'ebit sur le
+chemin du d\'ep\^ot tombe \`a z\'ero, alors que le m\^eme fichier servi par le
+CDN tient 50 \`a 80\,ko/s.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Chemin} & \textbf{D\'ebit mesur\'e} \\
+\midrule
+\texttt{artifacts.elastic.co/packages/8.x/apt/pool/...} & 0 o/s \\
+\texttt{artifacts.elastic.co/downloads/...} & $\approx$ 50\,000 o/s \\
+\bottomrule
+\end{tabular}
+\caption{Comparaison des deux chemins de distribution Elastic.}
+\end{table}
+
+L'installation se fait donc \`a partir des paquets \texttt{.deb}
+t\'el\'echarg\'es directement, puis pos\'es avec \texttt{dpkg~-i}.
+
+\subsection{Contrainte r\'eseau et strat\'egie de t\'el\'echargement}
+
+La liaison plafonne autour de 20 \`a 80\,ko/s et coupe r\'eguli\`erement. Deux
+constats, l'un et l'autre \motcle{mesur\'es plut\^ot que suppos\'es}, ont
+guid\'e la strat\'egie.
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Le parall\'elisme d\'egrade le d\'ebit total.} Six connexions
+    simultan\'ees cumulent environ 26\,ko/s, contre 66\,ko/s pour une connexion
+    unique : la liaison est satur\'ee globalement, elle n'est pas brid\'ee par
+    connexion. Le t\'el\'echargement est donc \textbf{s\'equentiel}.
+  \item \textbf{Les coupures sont fr\'equentes.} Chaque transfert est repris
+    \`a l'octet pr\`es (\texttt{curl -{}-continue-at -}) dans une boucle de
+    relance, puis valid\'e par l'empreinte SHA-512 publi\'ee par Elastic ---
+    seule garantie qu'une reprise multiple n'a pas corrompu le fichier.
+\end{itemize}
+
+\subsection{Composants install\'es}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Composant} & \textbf{Version} \\
+\midrule
+Elasticsearch & 8.19.26 \\
+Kibana        & 8.19.26 \\
+Logstash      & 8.19.26 \\
+MongoDB       & 7 (conteneur officiel) \\
+\bottomrule
+\end{tabular}
+\caption{Versions retenues pour la stack.}
+\end{table}
+
+\releve{services.txt}{\'Etat des services apr\`es installation.}
+
+\capture{14-kibana-index.png}{Gestion des index dans Kibana : la stack est
+op\'erationnelle et interrogeable.}
+
+% ===========================================================================
+\newpage
+\section{Question 2 --- Authentification, logo et analyse de sentiment}
+
+\subsection{Authentification de connexion \`a ELK}
+
+La s\'ecurit\'e X-Pack est \motcle{activ\'ee} : toute requ\^ete vers
+Elasticsearch exige un identifiant et un mot de passe, et Kibana pr\'esente
+une page de connexion.
+
+\begin{lstlisting}[caption={Extrait de \texttt{/etc/elasticsearch/elasticsearch.yml}}]
+xpack.security.enabled: true
+xpack.security.enrollment.enabled: false
+xpack.security.http.ssl.enabled: false
+xpack.security.transport.ssl.enabled: false
+\end{lstlisting}
+
+Les mots de passe des comptes int\'egr\'es \texttt{elastic} et
+\texttt{kibana\_system} sont g\'en\'er\'es par
+\texttt{elasticsearch-reset-password} et stock\'es hors du d\'ep\^ot, dans
+\texttt{\~{}/.elk-identifiants} en mode 600.
+
+Le script de configuration \motcle{v\'erifie lui-m\^eme} que la protection est
+effective : il \'echoue si une requ\^ete anonyme renvoie autre chose qu'un
+\texttt{401 Unauthorized}.
+
+\releve{elasticsearch.txt}{Requ\^ete anonyme refus\'ee, puis requ\^ete
+authentifi\'ee accept\'ee.}
+
+\capture{13-kibana-utilisateurs.png}{Gestion des utilisateurs dans Kibana :
+les comptes int\'egr\'es et leurs r\^oles.}
+
+\subsection{Remplacement du logo Kibana}
+
+La fonctionnalit\'e \emph{custom branding} native de Kibana 8.x rel\`eve d'un
+abonnement payant. Sur une licence gratuite, la voie praticable est le
+remplacement des fichiers SVG servis par Kibana, dans
+\texttt{/usr/share/kibana/src/core/server/core\_app/assets/}.
+
+Le script \texttt{04-configurer-kibana.sh} sauvegarde chaque fichier d'origine
+en \texttt{.origine} avant de le remplacer : l'op\'eration est
+\motcle{r\'eversible}.
+
+Le logo retenu, \textbf{Veille Sociale}, est un visuel original cr\'e\'e pour
+ce test : trois n\oe uds reli\'es en chevron, \'evoquant la convergence de
+plusieurs sources de collecte vers un point unique.
+
+\capture{10-kibana-connexion-logo.png}{Page de connexion de Kibana portant le
+logo personnalis\'e : l'authentification et la marque r\'epondent ensemble aux
+deux premiers points de la question 2.}
+
+\capture{11-kibana-accueil.png}{Accueil de Kibana apr\`es authentification.}
+
+\subsection{Classification de sentiment en anglais}
+
+L'\'enonc\'e demande un \motcle{package existant, sans entra\^inement sur un
+corpus}. Le moteur retenu est \textbf{VADER} (\emph{Valence Aware Dictionary
+and sEntiment Reasoner}), un analyseur \`a base de lexique con\c cu pour
+l'anglais.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Crit\`ere} & \textbf{VADER} & \textbf{DistilBERT SST-2} \\
+\midrule
+Entra\^inement requis    & aucun       & aucun (pr\'e-entra\^in\'e) \\
+Poids \`a t\'el\'echarger & 0           & $\approx$ 250\,Mio \\
+Latence par document     & $<$ 1\,ms   & 30 \`a 100\,ms sur CPU \\
+Empreinte m\'emoire      & n\'egligeable & $\approx$ 500\,Mio \\
+\bottomrule
+\end{tabular}
+\caption{Comparaison des deux moteurs envisag\'es.}
+\end{table}
+
+Le service est appel\'e \motcle{de fa\c con synchrone par Logstash pour chaque
+document ing\'er\'e} : la latence est donc le crit\`ere dimensionnant. Sur une
+VM de 8\,Gio qui h\'eberge d\'ej\`a Elasticsearch, Kibana et Logstash, VADER
+est le choix raisonnable. Le d\'ecoupage isole le moteur derri\`ere une
+interface HTTP : le remplacer par un transformeur ne toucherait pas au reste
+de la cha\^ine.
+
+Le service est expos\'e par FastAPI et g\'er\'e par systemd, sous un compte
+sans privil\`eges et avec \texttt{ProtectSystem=strict}.
+
+\begin{lstlisting}[caption={Interface HTTP du service de sentiment}]
+POST /sentiment      {"text": "..."}   -> {label, score, positive, neutral, negative}
+POST /sentiment/lot  {"texts": [...]}  -> [ ... ]
+GET  /sante                            -> sonde de disponibilite
+\end{lstlisting}
+
+Les seuils de passage du score continu ($-1$ \`a $+1$) vers une \'etiquette
+discr\`ete sont ceux recommand\'es par les auteurs de VADER :
+\texttt{positive} au-dessus de $+0{,}05$, \texttt{negative} en dessous de
+$-0{,}05$, \texttt{neutral} entre les deux.
+
+\releve{sentiment.txt}{R\'eponses du service sur trois phrases de polarit\'es
+diff\'erentes.}
+
+\subsection{Int\'egration du service dans ELK}
+
+L'enrichissement a lieu \motcle{\`a l'ingestion}, dans Logstash, et non \`a la
+lecture : le sentiment devient un champ ordinaire de l'index, donc agr\'egeable
+et filtrable dans Kibana sans retraitement.
+
+\begin{lstlisting}[caption={Cha\^ine de traitement}]
+Connecteur Python --HTTP--> Logstash :8080
+                                |
+                                +-- filtre http --> Service de sentiment :8000
+                                |                      (VADER)
+                                v
+                         Elasticsearch :9200
+                       index publications-sentiment
+                                |
+                                v
+                            Kibana :5601
+\end{lstlisting}
+
+Deux d\'ecisions de robustesse figurent dans le pipeline :
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Si le service de sentiment est injoignable, le document est
+    tout de m\^eme index\'e}, avec \texttt{sentiment.statut = "indisponible"}.
+    Une donn\'ee sans sentiment vaut mieux qu'une donn\'ee perdue.
+  \item \textbf{\texttt{document\_id} reprend l'identifiant stable de la
+    plateforme}, ce qui rend la r\'eindexation idempotente.
+\end{itemize}
+
+Le mot de passe Elasticsearch n'appara\^it pas en clair dans le fichier de
+pipeline : il est r\'esolu \`a l'ex\'ecution depuis le \emph{keystore}
+Logstash.
+
+\releve{index-sentiment.txt}{Documents index\'es et r\'epartition des
+\'etiquettes de sentiment.}
+
+\capture{12-kibana-discover-sentiment.png}{Kibana \emph{Discover} sur l'index
+\texttt{publications-sentiment} : chaque publication et chaque commentaire
+portent leur propre \'etiquette de sentiment.}
+
+% ===========================================================================
+\newpage
+\section{Question 3 --- Connecteur Facebook / Instagram vers MongoDB}
+
+\subsection{Positionnement : API officielle plut\^ot que scraping HTML}
+
+L'\'enonc\'e parle de \og scraping \fg{}. Le connecteur s'appuie n\'eanmoins
+sur la \motcle{Graph API officielle de Meta}, pour trois raisons :
+
+\begin{enumerate}[leftmargin=1.6em]
+  \item le scraping HTML de Facebook et Instagram est \textbf{interdit} par
+    les conditions d'utilisation des deux plateformes ;
+  \item il est \textbf{techniquement bloqu\'e} : mur de connexion, rendu
+    JavaScript, limitation par empreinte, rotation des s\'electeurs ;
+  \item un connecteur fond\'e sur des s\'electeurs CSS casse \`a la premi\`ere
+    refonte de page, ce qui en fait un mauvais objet d'\'evaluation de la
+    qualit\'e du code.
+\end{enumerate}
+
+L'architecture n'enferme pas ce choix : toute source impl\'emente l'interface
+\texttt{Collecteur}, et ajouter une source fond\'ee sur une autre technique
+d'acquisition ne toucherait ni au pipeline ni au stockage.
+
+\subsection{Architecture}
+
+\begin{lstlisting}[caption={Organisation du paquet \texttt{connecteur\_social}}]
+connecteur/src/connecteur_social/
+|-- modeles.py          Publication, Commentaire, Image (Pydantic)
+|-- configuration.py    Reglages lus dans l'environnement ou .env
+|-- collecteurs/
+|   |-- base.py         Interface Collecteur (contrat commun)
+|   |-- graph.py        Client Graph API : pagination, relances, erreurs
+|   |-- facebook.py     Publications d'une page + commentaires + images
+|   |-- instagram.py    Recherche par hashtag sur compte Business
+|   +-- fichier.py      Jeu de donnees local (demo et tests hors ligne)
+|-- stockage/
+|   +-- mongo.py        DepotPublications (upsert) + DepotImages (GridFS)
+|-- pipeline.py         Orchestration sources -> images -> MongoDB
+|-- export_elk.py       Pont MongoDB -> Logstash (lien avec la question 2)
++-- cli.py              Point d'entree en ligne de commande
+\end{lstlisting}
+
+Le d\'ecoupage suit une r\`egle simple : \motcle{le pipeline ne conna\^it que
+des interfaces}. Il ignore si les publications viennent de la Graph API ou
+d'un fichier, ce qui permet de valider la cha\^ine compl\`ete sans appeler le
+r\'eseau.
+
+\subsection{D\'ecisions de conception}
+
+\paragraph{Idempotence.} Le document MongoDB est identifi\'e par
+\texttt{plateforme:id}, cl\'e stable c\^ot\'e plateforme. Relancer une collecte
+sur le m\^eme sujet met \`a jour les documents existants au lieu d'en cr\'eer
+des doublons. Un test le v\'erifie explicitement.
+
+\paragraph{Stockage des images dans GridFS.} Les URL d'images servies par Meta
+sont sign\'ees et expirent en quelques jours : ne conserver que l'URL
+reviendrait \`a perdre l'image. Le binaire est donc copi\'e dans GridFS,
+d\'edupliqu\'e par empreinte SHA-256, et le document ne garde qu'une
+r\'ef\'erence.
+
+\paragraph{D\'egradation plut\^ot qu'\'echec.} Si une image n'est pas
+r\'ecup\'erable, la publication qui la porte est tout de m\^eme
+enregistr\'ee. Perdre une illustration ne doit pas faire perdre la donn\'ee.
+
+\paragraph{Relances cibl\'ees.} Le client Graph distingue les erreurs
+relan\c cables (limitation de d\'ebit 429, codes Meta 4/17/32/613,
+indisponibilit\'es 5xx) des erreurs d\'efinitives (jeton invalide, permission
+manquante), qui remontent imm\'ediatement au lieu d'\^etre r\'eessay\'ees en
+vain.
+
+\paragraph{Commentaires index\'es s\'epar\'ement.} \`A l'export vers ELK,
+publication et commentaires deviennent des documents distincts : un
+commentaire porte son propre sentiment, souvent oppos\'e \`a celui de la
+publication qu'il commente.
+
+\subsection{Tests}
+
+La suite compte \motcle{20 tests} et s'ex\'ecute sans r\'eseau ni base de
+donn\'ees r\'eelle : les appels HTTP sont simul\'es avec \texttt{responses},
+MongoDB avec \texttt{mongomock}.
+
+\releve{tests.txt}{Ex\'ecution de la suite de tests.}
+
+Couverture fonctionnelle : normalisation des champs, filtrage par sujet,
+d\'eduplication des images, pagination et arr\^et \`a la limite, relance sur
+limitation de d\'ebit, non-relance sur erreur d\'efinitive, idempotence de
+l'\'ecriture, travers\'ee compl\`ete de la cha\^ine sur le jeu de donn\'ees
+local.
+
+\subsection{Donn\'ees collect\'ees}
+
+\releve{mongodb.txt}{Contenu de la base \texttt{reseaux\_sociaux} apr\`es la
+collecte de d\'emonstration.}
+
+\subsection{Utilisation}
+
+\begin{lstlisting}[caption={Collecte r\'eelle et d\'emonstration hors ligne}]
+# Collecte reelle (necessite un jeton Graph API)
+export CONNECTEUR_JETON_META="EAAG..."
+export CONNECTEUR_PAGE_FACEBOOK="123456789"
+collecter --sujet "le deces du president Jacques Chirac"
+
+# Demonstration hors ligne, puis export vers ELK pour analyse de sentiment
+collecter --sujet "le deces du president Jacques Chirac" \
+          --source fichier --fichier donnees/exemple-chirac.json \
+          --exporter-elk
+\end{lstlisting}
+
+% ===========================================================================
+\newpage
+\section{Choix assum\'es et limites}
+
+\begin{longtable}{@{}p{3.4cm}p{3.2cm}p{7.6cm}@{}}
+\toprule
+\textbf{Sujet} & \textbf{D\'ecision} & \textbf{Raison} \\
+\midrule
+\endhead
+TLS sur la couche HTTP d'Elasticsearch
+& D\'esactiv\'e
+& L'exigence de l'\'enonc\'e est un login et un mot de passe, ce que
+  \texttt{xpack.security.enabled} fournit. Activer TLS imposerait de
+  distribuer une autorit\'e auto-sign\'ee \`a Kibana, Logstash, curl et au
+  navigateur de l'h\^ote, sans rien ajouter \`a la d\'emonstration. En
+  production, TLS serait activ\'e et les certificats g\'er\'es par
+  \texttt{elasticsearch-certutil}. \\
+\addlinespace
+Logo Kibana
+& Remplacement des fichiers SVG
+& Le \emph{custom branding} natif est une fonction payante. Chaque fichier
+  d'origine est sauvegard\'e, l'op\'eration est r\'eversible. \\
+\addlinespace
+Moteur de sentiment
+& VADER
+& Appel synchrone par document : la latence prime. L'interface HTTP permet de
+  changer de moteur sans toucher \`a la cha\^ine. \\
+\addlinespace
+Collecte Facebook / Instagram
+& Graph API, pas de scraping HTML
+& Interdit par les CGU, bloqu\'e techniquement, et fragile \`a maintenir. \\
+\addlinespace
+\textbf{Collecte sur donn\'ees r\'eelles}
+& \textbf{Non effectu\'ee}
+& Elle requiert un jeton d'acc\`es Meta (application + page ou compte
+  Business), qui n'\'etait pas disponible. Le connecteur est complet et
+  test\'e ; la d\'emonstration de bout en bout utilise le jeu de donn\'ees
+  local \texttt{donnees/exemple-chirac.json}, au format exact de l'API.
+  Renseigner \texttt{CONNECTEUR\_JETON\_META} suffit \`a passer en collecte
+  r\'eelle sans modifier une ligne de code. \\
+\bottomrule
+\end{longtable}
+
+% ===========================================================================
+\newpage
+\appendix
+\section{Arborescence du livrable}
+
+\begin{lstlisting}
+test-technique-elk/
+|-- provision/          Scripts d'installation et de configuration (00 a 11)
+|-- services/sentiment/ Service FastAPI de classification de sentiment
+|-- logstash/           Pipeline d'ingestion avec enrichissement
+|-- marque/             Logo Veille Sociale (SVG)
+|-- connecteur/         Connecteur Python et sa suite de tests
+|-- outils/             Utilitaires d'automatisation
++-- rapport/            Ce rapport, ses captures et ses releves
+\end{lstlisting}
+
+\section{Reproduire l'installation}
+
+Sur une VM Ubuntu disposant de Docker, Java et Python~3 :
+
+\begin{lstlisting}
+scp -r provision services logstash marque connecteur outils utilisateur@vm:~/
+ssh utilisateur@vm 'bash ~/provision/00-tout-automatiser.sh'
+\end{lstlisting}
+
+L'orchestrateur est \motcle{idempotent} : chaque \'etape r\'eussie laisse une
+marque dans \texttt{\~{}/provision/etapes-terminees/} et n'est pas rejou\'ee.
+Une ex\'ecution interrompue reprend l\`a o\`u elle s'\'etait arr\^et\'ee,
+t\'el\'echargements compris.
+
+\begin{longtable}{@{}llp{8.4cm}@{}}
+\toprule
+\textbf{\'Etape} & \textbf{Script} & \textbf{R\^ole} \\
+\midrule
+\endhead
+01 & \texttt{01-telecharger-elk.sh}        & T\'el\'echargement reprenable des paquets \\
+02 & \texttt{02-installer-paquets.sh}      & Pose des \texttt{.deb} et activation des services \\
+03 & \texttt{03-configurer-elasticsearch.sh} & S\'ecurit\'e X-Pack, mots de passe, v\'erification du 401 \\
+04 & \texttt{04-configurer-kibana.sh}      & Connexion \`a Elasticsearch, logo personnalis\'e \\
+05 & \texttt{05-service-sentiment.sh}      & Service VADER sous systemd \\
+06 & \texttt{06-pipeline-logstash.sh}      & Greffons, keystore, pipeline d'enrichissement \\
+07 & \texttt{07-kibana-objets.sh}          & Mod\`ele d'index et vue de donn\'ees \\
+08 & \texttt{08-mongodb.sh}                & Conteneur MongoDB et volume persistant \\
+09 & \texttt{09-connecteur.sh}             & Installation, tests et collecte de d\'emonstration \\
+10 & \texttt{10-captures.sh}               & Captures d'\'ecran et relev\'es pour le rapport \\
+11 & \texttt{11-rapport-latex.sh}          & Compilation de ce document \\
+\bottomrule
+\end{longtable}
+
+\end{document}

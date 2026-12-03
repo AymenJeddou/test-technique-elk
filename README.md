@@ -4,7 +4,9 @@ Réponse aux trois questions du test technique : installation d'ELK sur une VM
 Linux, sécurisation et intégration d'une analyse de sentiment, connecteur
 Facebook / Instagram vers MongoDB.
 
-Le rapport détaillé se trouve dans [`rapport/rapport.md`](rapport/rapport.md).
+Le rapport détaillé est rédigé en LaTeX : source dans
+[`rapport/rapport.tex`](rapport/rapport.tex), PDF compilé dans
+`rapport/rapport.pdf` (produit par l'étape 11 de l'installation).
 
 ## Contenu
 
@@ -16,7 +18,7 @@ Le rapport détaillé se trouve dans [`rapport/rapport.md`](rapport/rapport.md).
 | `marque/` | Logo *Veille Sociale* substitué à celui de Kibana |
 | `connecteur/` | Connecteur Python Facebook / Instagram vers MongoDB, avec ses tests |
 | `outils/` | Utilitaires d'automatisation de la VM |
-| `rapport/` | Rapport et captures d'écran |
+| `rapport/` | Rapport LaTeX, ses captures d'écran et ses relevés |
 
 ## Installation complète
 
