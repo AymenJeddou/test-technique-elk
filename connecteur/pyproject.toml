@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "connecteur-social"
+version = "1.0.0"
+description = "Collecte de publications Facebook / Instagram (texte, images, commentaires) vers MongoDB"
+requires-python = ">=3.10"
+dependencies = [
+    "requests>=2.31",
+    # mongomock (utilise par les tests) ne suit pas encore les signatures
+    # de bulk_write de pymongo >= 4.10.
+    "pymongo>=4.6,<4.10",
+    "pydantic>=2.5",
+    "pydantic-settings>=2.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.4", "responses>=0.24", "mongomock>=4.1"]
+
+[project.scripts]
+collecter = "connecteur_social.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

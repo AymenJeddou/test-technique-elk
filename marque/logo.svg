@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 64" role="img" aria-label="Veille Sociale">
+  <defs>
+    <linearGradient id="degradeVS" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2DD4BF"/>
+      <stop offset="100%" stop-color="#4F46E5"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(8 8)">
+    <rect width="48" height="48" rx="13" fill="url(#degradeVS)"/>
+    <!-- Trois noeuds relies : la collecte multi-sources qui converge -->
+    <path d="M15 33 L24 17 L33 33" fill="none" stroke="#FFFFFF" stroke-width="3.2"
+          stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="24" cy="17" r="4.2" fill="#FFFFFF"/>
+    <circle cx="15" cy="33" r="3.4" fill="#FFFFFF" opacity="0.85"/>
+    <circle cx="33" cy="33" r="3.4" fill="#FFFFFF" opacity="0.85"/>
+  </g>
+  <text x="68" y="31" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif"
+        font-size="19" font-weight="700" fill="currentColor">Veille</text>
+  <text x="68" y="50" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif"
+        font-size="19" font-weight="400" fill="currentColor" opacity="0.75">Sociale</text>
+</svg>

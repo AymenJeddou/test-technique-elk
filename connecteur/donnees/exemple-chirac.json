@@ -1,0 +1,87 @@
+[
+  {
+    "id": "100412345678901_9876543210",
+    "plateforme": "facebook",
+    "texte": "Former French President Jacques Chirac has died at the age of 86. A towering figure of the Fifth Republic, he served two terms at the Elysee.",
+    "permalien": "https://www.facebook.com/exemple/posts/9876543210",
+    "auteur": "Exemple Actualites",
+    "publie_le": "2019-09-26T10:30:00Z",
+    "nombre_jaime": 15423,
+    "nombre_commentaires": 3,
+    "images": [
+      {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/Jacques_Chirac_mars_2008.jpg/320px-Jacques_Chirac_mars_2008.jpg",
+        "largeur": 320,
+        "hauteur": 428
+      }
+    ],
+    "commentaires": [
+      {
+        "id": "9876543210_111",
+        "texte": "A great statesman. He will be deeply missed by the whole country.",
+        "auteur": "Marie L.",
+        "publie_le": "2019-09-26T11:02:00Z",
+        "nombre_jaime": 240
+      },
+      {
+        "id": "9876543210_112",
+        "texte": "His record on corruption was terrible and should not be forgotten today.",
+        "auteur": "Thomas R.",
+        "publie_le": "2019-09-26T11:15:00Z",
+        "nombre_jaime": 87
+      },
+      {
+        "id": "9876543210_113",
+        "texte": "The funeral will be held at Saint-Sulpice on Monday.",
+        "auteur": "Redaction",
+        "publie_le": "2019-09-26T12:40:00Z",
+        "nombre_jaime": 12
+      }
+    ]
+  },
+  {
+    "id": "17912345678901234",
+    "plateforme": "instagram",
+    "texte": "Paris pays tribute to Jacques Chirac. Thousands queued at Les Invalides to say a last goodbye. #chirac #paris",
+    "permalien": "https://www.instagram.com/p/B2zExample/",
+    "auteur": "exemple_photo",
+    "publie_le": "2019-09-29T16:05:00Z",
+    "nombre_jaime": 8921,
+    "nombre_commentaires": 2,
+    "images": [
+      {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/Hotel_des_Invalides_Paris.jpg/320px-Hotel_des_Invalides_Paris.jpg",
+        "largeur": 320,
+        "hauteur": 213
+      }
+    ],
+    "commentaires": [
+      {
+        "id": "17912345678901234_201",
+        "texte": "Beautiful and moving tribute, thank you for sharing these photographs.",
+        "auteur": "claire_m",
+        "publie_le": "2019-09-29T17:20:00Z",
+        "nombre_jaime": 310
+      },
+      {
+        "id": "17912345678901234_202",
+        "texte": "Awful weather but an impressive crowd nonetheless.",
+        "auteur": "pierre.d",
+        "publie_le": "2019-09-29T18:02:00Z",
+        "nombre_jaime": 45
+      }
+    ]
+  },
+  {
+    "id": "100412345678901_9876543299",
+    "plateforme": "facebook",
+    "texte": "Weather forecast for the weekend: sunny across the south, rain in Brittany.",
+    "permalien": "https://www.facebook.com/exemple/posts/9876543299",
+    "auteur": "Exemple Actualites",
+    "publie_le": "2019-09-27T08:00:00Z",
+    "nombre_jaime": 42,
+    "nombre_commentaires": 0,
+    "images": [],
+    "commentaires": []
+  }
+]
