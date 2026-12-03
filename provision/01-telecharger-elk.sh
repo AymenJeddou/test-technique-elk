@@ -64,8 +64,12 @@ telecharger() {
     # les octets sont identiques.
     for tour in $(seq 1 200); do
         for url in "${sources[@]}"; do
+            # Pas de --retry ici : combine a --continue-at -, il relance la
+            # requete depuis la position de depart et jette les octets deja
+            # ecrits pour revenir au bon offset (observe : 138 Mo perdus d'un
+            # coup). La boucle ci-dessus rejoue le transfert en recalculant la
+            # reprise sur la taille reelle du fichier, sans rien gaspiller.
             if curl --fail --location --continue-at - --no-progress-meter \
-                    --retry 2 --retry-delay 5 --retry-all-errors \
                     --speed-limit 512 --speed-time 90 \
                     --output "$fichier" "$url"; then
                 return 0
