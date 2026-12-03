@@ -43,9 +43,29 @@ def mot_de_passe() -> str:
     raise SystemExit(f"ELASTIC_MDP introuvable dans {fichier}")
 
 
+# Firefox est distribue par snap : /usr/bin/firefox n'est qu'un script
+# d'enrobage que geckodriver refuse de lancer ("binary is not a Firefox
+# executable"). Il faut lui designer le binaire reel.
+BINAIRES_FIREFOX = (
+    "/snap/firefox/current/usr/lib/firefox/firefox",
+    "/usr/lib/firefox/firefox",
+    "/usr/bin/firefox-esr",
+)
+
+
+def binaire_firefox() -> str | None:
+    for chemin in BINAIRES_FIREFOX:
+        if Path(chemin).is_file():
+            return chemin
+    return None
+
+
 def ouvrir_navigateur(profil: Path) -> webdriver.Firefox:
     options = Options()
     options.add_argument("--headless")
+    binaire = binaire_firefox()
+    if binaire:
+        options.binary_location = binaire
     # Firefox et geckodriver sont installes par snap : un profil sous $HOME
     # evite les refus d'acces du confinement sur /tmp.
     options.add_argument("-profile")

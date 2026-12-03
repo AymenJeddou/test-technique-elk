@@ -60,6 +60,7 @@ etape_obstinee telechargement "$PROVISION/01-telecharger-elk.sh" 200 60 || exit 
 etape_obstinee paquets       "$PROVISION/02-installer-paquets.sh"        5  30 || exit 1
 etape_obstinee elasticsearch "$PROVISION/03-configurer-elasticsearch.sh" 5  30 || exit 1
 etape_obstinee kibana        "$PROVISION/04-configurer-kibana.sh"        5  30 || exit 1
+etape_obstinee logo          "$PROVISION/04b-logo-kibana.sh"             5  30 || exit 1
 etape_obstinee sentiment     "$PROVISION/05-service-sentiment.sh"       20  60 || exit 1
 etape_obstinee logstash      "$PROVISION/06-pipeline-logstash.sh"       20  60 || exit 1
 etape_obstinee objets_kibana "$PROVISION/07-kibana-objets.sh"            5  30 || exit 1

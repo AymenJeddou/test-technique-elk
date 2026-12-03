@@ -9,8 +9,6 @@ set -euo pipefail
 
 CONFIGURATION=/etc/kibana/kibana.yml
 SECRETS="$HOME/.elk-identifiants"
-MARQUE="${MARQUE:-$HOME/marque}"
-ASSETS=/usr/share/kibana/src/core/server/core_app/assets
 
 # shellcheck source=/dev/null
 source "$SECRETS"
@@ -47,27 +45,9 @@ logging.root.level: info
 i18n.locale: "fr-FR"
 YAML
 
-echo "==> Remplacement du logo par celui de Veille Sociale"
-sudo mkdir -p "$ASSETS/logos"
-
-remplacer() {
-    local cible="$1" source="$2"
-    [[ -f "$cible" ]] || return 0
-    sudo cp -n "$cible" "$cible.origine"
-    sudo cp "$source" "$cible"
-    echo "    remplace : $cible"
-}
-
-# Marque compacte : barre de navigation, ecran de chargement, page de connexion.
-for nom in elastic_mark.svg elastic.svg kibana.svg mark.svg; do
-    remplacer "$ASSETS/logos/$nom" "$MARQUE/marque.svg"
-done
-
-# Favicons SVG (les variantes PNG restent celles d'origine faute d'outil de
-# rasterisation sur la VM, elles ne sont servies qu'aux vieux navigateurs).
-for favicon in "$ASSETS/favicons/favicon.svg" "$ASSETS/favicons/favicon-16x16.svg"; do
-    remplacer "$favicon" "$MARQUE/marque.svg"
-done
+# Le remplacement du logo fait l'objet du script 04b : il depend des chemins
+# de ressources de Kibana, qui ont change en 8.x, et merite ses propres
+# verifications.
 
 echo "==> Demarrage du service"
 sudo systemctl restart kibana

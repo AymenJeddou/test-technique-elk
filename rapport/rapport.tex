@@ -252,13 +252,38 @@ les comptes int\'egr\'es et leurs r\^oles.}
 \subsection{Remplacement du logo Kibana}
 
 La fonctionnalit\'e \emph{custom branding} native de Kibana 8.x rel\`eve d'un
-abonnement payant. Sur une licence gratuite, la voie praticable est le
-remplacement des fichiers SVG servis par Kibana, dans
-\texttt{/usr/share/kibana/src/core/server/core\_app/assets/}.
+abonnement payant. Sur une licence gratuite, il a d'abord sembl\'e suffisant
+de remplacer des fichiers SVG de marque ; la v\'erification a montr\'e que
+Kibana 8.19 n'en sert plus aucun. L'ic\^one affich\'ee sur la page de
+connexion et dans l'en-t\^ete est un composant EUI rendu en SVG \emph{en
+ligne}, portant l'attribut \texttt{data-type="logoElastic"}.
 
-Le script \texttt{04-configurer-kibana.sh} sauvegarde chaque fichier d'origine
-en \texttt{.origine} avant de le remplacer : l'op\'eration est
-\motcle{r\'eversible}.
+La solution retenue \'evite d'\'editer les \emph{bundles} JavaScript minifi\'es,
+qui changent \`a chaque version et seraient impossibles \`a maintenir. Elle
+tient en deux gestes, dans \texttt{04b-logo-kibana.sh} :
+
+\begin{enumerate}[leftmargin=1.6em]
+  \item la marque est d\'epos\'ee parmi les ressources statiques, que Kibana
+    sert sous \texttt{/ui/} ;
+  \item une r\`egle CSS ajout\'ee \`a \texttt{legacy\_styles.css}, feuille
+    servie sur \emph{toutes} les pages y compris celle de connexion, masque le
+    trac\'e d'origine et dessine la n\^otre en arri\`ere-plan. La taille et
+    l'alignement calcul\'es par Kibana sont ainsi pr\'eserv\'es sur chaque
+    \'ecran.
+\end{enumerate}
+
+Les favicons, eux, sont de vrais fichiers et sont remplac\'es directement.
+Seules les variantes SVG le sont : la VM ne dispose d'aucun rast\'eriseur, et
+les navigateurs actuels pr\'ef\`erent le SVG lorsqu'il est propos\'e. Les
+\texttt{.png} et \texttt{.ico} d'origine restent en place pour les clients
+anciens, sans incidence ici.
+
+Chaque fichier modifi\'e est sauvegard\'e en \texttt{.origine} avant la
+premi\`ere \'ecriture, et le script repart syst\'ematiquement de cette version :
+l'op\'eration est \motcle{r\'eversible et idempotente}.
+
+Le titre \og~Bienvenue dans Elastic~\fg{} reste en revanche affich\'e : c'est
+une cha\^ine de traduction, non un logo, et la question portait sur le logo.
 
 Le logo retenu, \textbf{Veille Sociale}, est un visuel original cr\'e\'e pour
 ce test : trois n\oe uds reli\'es en chevron, \'evoquant la convergence de
