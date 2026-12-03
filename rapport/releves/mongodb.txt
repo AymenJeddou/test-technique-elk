@@ -1,0 +1,15 @@
+$ mongo reseaux_sociaux
+publications  : 2
+images GridFS : 2
+{
+	"_id" : "facebook:100412345678901_9876543210",
+	"nombre_jaime" : 15423,
+	"plateforme" : "facebook",
+	"texte" : "Former French President Jacques Chirac has died at the age of 86. A towering figure of the Fifth Republic, he served two terms at the Elysee."
+}
+{
+	"_id" : "instagram:17912345678901234",
+	"nombre_jaime" : 8921,
+	"plateforme" : "instagram",
+	"texte" : "Paris pays tribute to Jacques Chirac. Thousands queued at Les Invalides to say a last goodbye. #chirac #paris"
+}

@@ -129,16 +129,33 @@ def rendre_logo(navigateur: webdriver.Firefox, sortie: Path) -> None:
     Evite d'installer une chaine de rasterisation (inkscape, rsvg) pour un
     seul fichier : le navigateur deja pilote sait le faire.
     """
-    svg = Path.home() / "marque" / "logo.svg"
+    # On rend la marque seule, faite de formes pleines, et non le logo complet
+    # qui porte du texte : le rendu de ce texte depend des polices presentes
+    # dans le navigateur et s'averait tronque. Le nom est compose par LaTeX sur
+    # la page de titre, ce qui donne un resultat typographiquement plus propre.
+    svg = Path.home() / "marque" / "marque.svg"
     if not svg.exists():
-        print("    logo.svg absent, rendu ignore")
+        print("    marque.svg absente, rendu ignore")
         return
 
-    navigateur.set_window_size(880, 300)
-    navigateur.get(svg.as_uri())
+    # Le SVG affiche seul est centre par Firefox sur un fond qui depend du
+    # theme, d'ou l'enveloppe au fond blanc aux dimensions exactes du dessin.
+    largeur, hauteur = 256, 256
+    page = sortie / "_logo.html"
+    page.write_text(
+        "<!doctype html><meta charset='utf-8'>"
+        "<style>html,body{margin:0;padding:0;background:#fff}"
+        f"img{{display:block;width:{largeur}px;height:{hauteur}px}}</style>"
+        f"<img src='{svg.as_uri()}' alt='Veille Sociale'>",
+        encoding="utf-8",
+    )
+
+    navigateur.set_window_size(largeur, hauteur)
+    navigateur.get(page.as_uri())
     patienter(navigateur, 2)
     navigateur.save_screenshot(str(sortie / "logo.png"))
     navigateur.set_window_size(*FENETRE)
+    page.unlink(missing_ok=True)
     print("    capture : logo.png")
 
 

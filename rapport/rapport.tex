@@ -11,7 +11,6 @@
 \usepackage{longtable}
 \usepackage{listings}
 \usepackage{float}
-\usepackage{enumitem}
 \usepackage{fancyhdr}
 \usepackage[hidelinks]{hyperref}
 
@@ -85,13 +84,14 @@
   \vspace*{2.5cm}
 
   \IfFileExists{captures/logo.png}{%
-    \includegraphics[width=0.34\textwidth]{captures/logo.png}\\[1.4cm]}{\vspace*{1.4cm}}
+    \includegraphics[width=2.6cm]{captures/logo.png}\\[0.5cm]
+    {\large\bfseries Veille\,}{\large Sociale}\\[1.6cm]}{\vspace*{1.6cm}}
 
   {\Huge\bfseries Test technique ELK\\[0.3cm]}
   {\Large\color{accent} Scraping et analyse de sentiment\\[2.2cm]}
 
   {\large\bfseries Aymen Jeddou}\\[0.4cm]
-  {\large 3 d\'ecembre 2026}\\[2.5cm]
+  {\large 4 d\'ecembre 2026}\\[2.5cm]
 
   \begin{minipage}{0.78\textwidth}
     \centering\small
@@ -184,7 +184,7 @@ La liaison plafonne autour de 20 \`a 80\,ko/s et coupe r\'eguli\`erement. Deux
 constats, l'un et l'autre \motcle{mesur\'es plut\^ot que suppos\'es}, ont
 guid\'e la strat\'egie.
 
-\begin{itemize}[leftmargin=1.4em]
+\begin{itemize}
   \item \textbf{Le parall\'elisme d\'egrade le d\'ebit total.} Six connexions
     simultan\'ees cumulent environ 26\,ko/s, contre 66\,ko/s pour une connexion
     unique : la liaison est satur\'ee globalement, elle n'est pas brid\'ee par
@@ -206,11 +206,20 @@ guid\'e la strat\'egie.
 Elasticsearch & 8.19.26 \\
 Kibana        & 8.19.26 \\
 Logstash      & 8.19.26 \\
-MongoDB       & 7 (conteneur officiel) \\
+MongoDB       & 4.4 (conteneur officiel) \\
 \bottomrule
 \end{tabular}
 \caption{Versions retenues pour la stack.}
 \end{table}
+
+\paragraph{Pourquoi MongoDB 4.4 et non 7.} Le conteneur \texttt{mongo:7} a
+d'abord \'et\'e retenu, puis red\'emarr\'e en boucle sur le message
+\emph{\og~MongoDB 5.0+ requires a CPU with AVX support~\fg}. VirtualBox
+n'expose pas les instructions AVX au syst\`eme invit\'e, et
+\texttt{/proc/cpuinfo} le confirme : aucun indicateur \texttt{avx} malgr\'e un
+processeur h\^ote qui les poss\`ede. La 4.4 est la derni\`ere version sans
+cette exigence et couvre sans r\'eserve ce qu'utilise le connecteur
+(documents, index, GridFS).
 
 \releve{services.txt}{\'Etat des services apr\`es installation.}
 
@@ -262,7 +271,7 @@ La solution retenue \'evite d'\'editer les \emph{bundles} JavaScript minifi\'es,
 qui changent \`a chaque version et seraient impossibles \`a maintenir. Elle
 tient en deux gestes, dans \texttt{04b-logo-kibana.sh} :
 
-\begin{enumerate}[leftmargin=1.6em]
+\begin{enumerate}
   \item la marque est d\'epos\'ee parmi les ressources statiques, que Kibana
     sert sous \texttt{/ui/} ;
   \item une r\`egle CSS ajout\'ee \`a \texttt{legacy\_styles.css}, feuille
@@ -341,6 +350,18 @@ $-0{,}05$, \texttt{neutral} entre les deux.
 \releve{sentiment.txt}{R\'eponses du service sur trois phrases de polarit\'es
 diff\'erentes.}
 
+\paragraph{Une limite \`a conna\^itre.} Le troisi\`eme exemple du relev\'e,
+\emph{\og~The funeral will be held at Saint-Sulpice on Monday~\fg}, est
+class\'e \texttt{negative} ($-0{,}36$) alors qu'il s'agit d'une phrase
+purement factuelle. VADER fonctionne par lexique : le mot \emph{funeral} y
+porte une valence n\'egative, ind\'ependamment du r\^ole de la phrase. Sur un
+corpus de r\'eactions \`a un d\'ec\`es, ce biais touche m\'ecaniquement les
+annonces et les informations pratiques. C'est le prix de l'absence
+d'entra\^inement et de la latence sub-milliseconde ; un mod\`ele contextuel
+comme DistilBERT trancherait mieux ces cas, au co\^ut indiqu\'e plus haut.
+L'interface HTTP du service a \'et\'e con\c cue pour que ce remplacement ne
+touche ni Logstash ni l'index.
+
 \subsection{Int\'egration du service dans ELK}
 
 L'enrichissement a lieu \motcle{\`a l'ingestion}, dans Logstash, et non \`a la
@@ -362,7 +383,7 @@ Connecteur Python --HTTP--> Logstash :8080
 
 Deux d\'ecisions de robustesse figurent dans le pipeline :
 
-\begin{itemize}[leftmargin=1.4em]
+\begin{itemize}
   \item \textbf{Si le service de sentiment est injoignable, le document est
     tout de m\^eme index\'e}, avec \texttt{sentiment.statut = "indisponible"}.
     Une donn\'ee sans sentiment vaut mieux qu'une donn\'ee perdue.
@@ -390,7 +411,7 @@ portent leur propre \'etiquette de sentiment.}
 L'\'enonc\'e parle de \og scraping \fg{}. Le connecteur s'appuie n\'eanmoins
 sur la \motcle{Graph API officielle de Meta}, pour trois raisons :
 
-\begin{enumerate}[leftmargin=1.6em]
+\begin{enumerate}
   \item le scraping HTML de Facebook et Instagram est \textbf{interdit} par
     les conditions d'utilisation des deux plateformes ;
   \item il est \textbf{techniquement bloqu\'e} : mur de connexion, rendu

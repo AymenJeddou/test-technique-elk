@@ -1,0 +1,22 @@
+$ curl -s http://localhost:9200/
+   (sans identifiants)
+HTTP 401
+
+$ curl -s -u elastic:<mot-de-passe> http://localhost:9200/
+{
+  "name" : "noeud-1",
+  "cluster_name" : "elk-test-technique",
+  "cluster_uuid" : "ZqptuGX1SgGaOrQ2YyimEw",
+  "version" : {
+    "number" : "8.19.26",
+    "build_flavor" : "default",
+    "build_type" : "deb",
+    "build_hash" : "c4a373185f14fffc55d2c04c3def6368addab03b",
+    "build_date" : "2026-11-19T05:07:06.704032607Z",
+    "build_snapshot" : false,
+    "lucene_version" : "9.12.2",
+    "minimum_wire_compatibility_version" : "7.17.0",
+    "minimum_index_compatibility_version" : "7.0.0"
+  },
+  "tagline" : "You Know, for Search"
+}

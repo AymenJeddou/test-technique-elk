@@ -65,8 +65,8 @@ echo "==> Relevés texte (sortie des commandes, reprise en annexe du rapport)"
 } > "$RELEVES/index-sentiment.txt" 2>&1
 
 {
-    echo "\$ mongosh reseaux_sociaux"
-    sudo docker exec mongodb-veille mongosh --quiet reseaux_sociaux --eval '
+    echo "\$ mongo reseaux_sociaux"
+    sudo docker exec mongodb-veille mongo --quiet reseaux_sociaux --eval '
       print("publications  : " + db.publications.countDocuments({}));
       print("images GridFS : " + db.images.files.countDocuments({}));
       db.publications.find({}, {texte: 1, plateforme: 1, nombre_jaime: 1}).forEach(printjson);

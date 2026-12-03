@@ -14,7 +14,13 @@ sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     texlive-latex-base \
     texlive-latex-recommended \
     texlive-fonts-recommended \
-    texlive-lang-french
+    texlive-lang-french \
+    lmodern
+
+echo "==> Normalisation des fins de ligne"
+# Un .tex edite sous Windows porte des CRLF que pdflatex signale en ^^M et qui
+# cassent la lecture des arguments d'une commande en fin de ligne.
+sed -i 's/$//' "$RAPPORT/rapport.tex"
 
 echo "==> Compilation (deux passes pour la table des matieres et les renvois)"
 cd "$RAPPORT"

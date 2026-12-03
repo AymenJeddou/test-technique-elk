@@ -1,0 +1,8 @@
+$ curl -X POST http://127.0.0.1:8000/sentiment -d '{"text": ...}'
+
+  A great statesman, he will be deeply missed.
+  -> {"label":"positive","score":0.3832,"positive":0.326,"neutral":0.476,"negative":0.198}
+  His record on corruption was terrible and should not be forgotten.
+  -> {"label":"negative","score":-0.3472,"positive":0.121,"neutral":0.654,"negative":0.225}
+  The funeral will be held at Saint-Sulpice on Monday.
+  -> {"label":"negative","score":-0.3612,"positive":0.0,"neutral":0.762,"negative":0.238}

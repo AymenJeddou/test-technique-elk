@@ -1,0 +1,132 @@
+$ curl -u elastic:<mot-de-passe> 'localhost:9200/publications-sentiment/_search?size=3'
+{
+  "took" : 1,
+  "timed_out" : false,
+  "_shards" : {
+    "total" : 1,
+    "successful" : 1,
+    "skipped" : 0,
+    "failed" : 0
+  },
+  "hits" : {
+    "total" : {
+      "value" : 8,
+      "relation" : "eq"
+    },
+    "max_score" : 1.0,
+    "hits" : [
+      {
+        "_index" : "publications-sentiment",
+        "_id" : "verification:1",
+        "_score" : 1.0,
+        "_source" : {
+          "plateforme" : "facebook",
+          "type" : "publication",
+          "id_source" : "verification:1",
+          "texte" : "This is a wonderful and deeply moving tribute.",
+          "sujet" : "verification",
+          "@timestamp" : "2026-12-03T23:10:37.478298632Z",
+          "sentiment" : {
+            "negatif" : 0.0,
+            "etiquette" : "positive",
+            "neutre" : 0.654,
+            "score" : 0.5719,
+            "statut" : "calcule",
+            "positif" : 0.346
+          }
+        }
+      },
+      {
+        "_index" : "publications-sentiment",
+        "_id" : "instagram:17912345678901234",
+        "_score" : 1.0,
+        "_source" : {
+          "nombre_jaime" : 8921,
+          "nombre_images" : 1,
+          "plateforme" : "instagram",
+          "auteur" : "exemple_photo",
+          "permalien" : "https://www.instagram.com/p/B2zExample/",
+          "type" : "publication",
+          "id_source" : "instagram:17912345678901234",
+          "texte" : "Paris pays tribute to Jacques Chirac. Thousands queued at Les Invalides to say a last goodbye. #chirac #paris",
+          "publie_le" : "2019-09-29T16:05:00Z",
+          "sujet" : "le deces du president Jacques Chirac",
+          "@timestamp" : "2019-09-29T16:05:00.000Z",
+          "sentiment" : {
+            "negatif" : 0.0,
+            "etiquette" : "neutral",
+            "neutre" : 1.0,
+            "score" : 0.0,
+            "statut" : "calcule",
+            "positif" : 0.0
+          }
+        }
+      },
+      {
+        "_index" : "publications-sentiment",
+        "_id" : "facebook:100412345678901_9876543210#9876543210_112",
+        "_score" : 1.0,
+        "_source" : {
+          "nombre_jaime" : 87,
+          "plateforme" : "facebook",
+          "auteur" : "Thomas R.",
+          "type" : "commentaire",
+          "id_source" : "facebook:100412345678901_9876543210#9876543210_112",
+          "texte" : "His record on corruption was terrible and should not be forgotten today.",
+          "publie_le" : "2019-09-26T11:15:00Z",
+          "sujet" : "le deces du president Jacques Chirac",
+          "@timestamp" : "2019-09-26T11:15:00.000Z",
+          "publication_parente" : "facebook:100412345678901_9876543210",
+          "sentiment" : {
+            "negatif" : 0.21,
+            "etiquette" : "negative",
+            "neutre" : 0.677,
+            "score" : -0.3472,
+            "statut" : "calcule",
+            "positif" : 0.113
+          }
+        }
+      }
+    ]
+  }
+}
+
+$ repartition des sentiments
+{
+  "took" : 4,
+  "timed_out" : false,
+  "_shards" : {
+    "total" : 1,
+    "successful" : 1,
+    "skipped" : 0,
+    "failed" : 0
+  },
+  "hits" : {
+    "total" : {
+      "value" : 8,
+      "relation" : "eq"
+    },
+    "max_score" : null,
+    "hits" : [ ]
+  },
+  "aggregations" : {
+    "par_etiquette" : {
+      "doc_count_error_upper_bound" : 0,
+      "sum_other_doc_count" : 0,
+      "buckets" : [
+        {
+          "key" : "positive",
+          "doc_count" : 4
+        },
+        {
+          "key" : "negative",
+          "doc_count" : 3
+        },
+        {
+          "key" : "neutral",
+          "doc_count" : 1
+        }
+      ]
+    }
+  }
+}

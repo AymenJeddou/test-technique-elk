@@ -10,9 +10,9 @@
     "nombre_commentaires": 3,
     "images": [
       {
-        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/Jacques_Chirac_mars_2008.jpg/320px-Jacques_Chirac_mars_2008.jpg",
+        "url": "http://127.0.0.1:8081/chirac.png",
         "largeur": 320,
-        "hauteur": 428
+        "hauteur": 240
       }
     ],
     "commentaires": [
@@ -50,7 +50,7 @@
     "nombre_commentaires": 2,
     "images": [
       {
-        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/Hotel_des_Invalides_Paris.jpg/320px-Hotel_des_Invalides_Paris.jpg",
+        "url": "http://127.0.0.1:8081/invalides.png",
         "largeur": 320,
         "hauteur": 213
       }

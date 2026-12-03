@@ -65,8 +65,20 @@ sudo chown root:root /etc/logstash/conf.d/publications-sentiment.conf
 sudo rm -f /etc/logstash/conf.d/logstash-sample.conf
 
 echo "==> Validation de la syntaxe du pipeline"
-sudo ELASTIC_MDP="$ELASTIC_MDP" LS_JAVA_OPTS="-Xms512m -Xmx512m" \
+# La validation est lancee sous le compte `logstash`, et non sous root : au
+# premier appel, Logstash cree /var/lib/logstash/queue et dead_letter_queue.
+# Lances en root, ces repertoires appartiennent a root et le service, qui
+# tourne sous `logstash`, refuse ensuite de demarrer avec
+# « Path "/var/lib/logstash/queue" must be a writable directory ».
+sudo -u logstash env \
+    ELASTIC_MDP="$ELASTIC_MDP" \
+    LS_JAVA_OPTS="-Xms512m -Xmx512m" \
     /usr/share/logstash/bin/logstash --path.settings /etc/logstash -t
+
+echo "==> Reprise des droits sur les repertoires de travail"
+# Filet de securite : l'installation des greffons et toute commande passee en
+# root ont pu laisser des fichiers inaccessibles au service.
+sudo chown -R logstash:logstash /var/lib/logstash /var/log/logstash
 
 echo "==> Demarrage du service"
 sudo systemctl restart logstash

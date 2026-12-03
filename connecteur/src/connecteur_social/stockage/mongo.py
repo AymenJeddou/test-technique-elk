@@ -68,6 +68,14 @@ class DepotPublications:
         return self._collection.count_documents({"sujet": sujet} if sujet else {})
 
 
+# Beaucoup d'hebergeurs d'images, dont Wikimedia, renvoient 403 aux clients
+# qui ne s'identifient pas. Annoncer le connecteur et un contact est la regle
+# de politesse attendue, et la condition pour obtenir une reponse.
+AGENT_UTILISATEUR = (
+    "ConnecteurSocial/1.0 (collecte de veille ; contact: job@smarte-conseil.fr)"
+)
+
+
 class DepotImages:
     """Copie des images dans GridFS, avec deduplication par empreinte."""
 
@@ -79,6 +87,7 @@ class DepotImages:
     ) -> None:
         self._grille = gridfs.GridFS(base, collection="images")
         self._session = session or requests.Session()
+        self._session.headers.setdefault("User-Agent", AGENT_UTILISATEUR)
         self._delai_s = delai_s
 
     def telecharger(self, image: Image) -> Image:

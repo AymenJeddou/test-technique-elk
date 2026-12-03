@@ -1,0 +1,5 @@
+$ systemctl is-active elasticsearch kibana logstash service-sentiment
+active
+active
+active
+active
