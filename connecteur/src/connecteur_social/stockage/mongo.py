@@ -72,7 +72,7 @@ class DepotPublications:
 # qui ne s'identifient pas. Annoncer le connecteur et un contact est la regle
 # de politesse attendue, et la condition pour obtenir une reponse.
 AGENT_UTILISATEUR = (
-    "ConnecteurSocial/1.0 (collecte de veille ; contact: job@smarte-conseil.fr)"
+    "ConnecteurSocial/1.0 (collecte de veille documentaire)"
 )
 
 
